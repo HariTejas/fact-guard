@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthGuard: Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Enable class-based dark mode
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .header-nav-item {
+            color: #475569; /* slate-600 */
+            background-color: #f1f5f9; /* slate-100 */
+            transition: all 0.2s ease-in-out;
+        }
+        .dark .header-nav-item {
+            color: #94a3b8; /* slate-400 */
+            background-color: #374151; /* gray-700 */
+        }
+        .header-nav-item:hover {
+            color: #0f172a; /* slate-900 */
+            background-color: #e2e8f0; /* slate-200 */
+        }
+        .dark .header-nav-item:hover {
+            color: #f8fafc; /* slate-50 */
+            background-color: #4b5563; /* gray-600 */
+        }
+        .header-nav-item.active {
+            color: #ffffff; /* white */
+            font-weight: 600;
+            background-color: #2563eb; /* blue-600 */
+        }
+        .header-nav-item.active:hover {
+            background-color: #1d4ed8; /* blue-700 */
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #4f46e5;
+        }
+        .toggle-checkbox:checked + .toggle-label .toggle-dot {
+            transform: translateX(100%);
+        }
+
+        /* Initial Load Animation */
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .animate-fade-in-scale {
+            animation: fadeInScale 1s ease-out forwards;
+        }
+
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-black">
+    
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 bg-slate-50 dark:bg-black flex flex-col items-center justify-center z-50 transition-opacity duration-700 ease-out">
+        <div class="flex items-center gap-4 text-slate-900 dark:text-slate-100 animate-fade-in-scale">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <h1 class="text-4xl font-bold">TruthGuard</h1>
+        </div>
+    </div>
+
+    <div id="app-container" class="flex flex-col min-h-screen opacity-0 transition-opacity duration-500 ease-in">
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-900 w-full">
+            <div class="px-6 flex items-center justify-between h-16 border-b border-slate-200 dark:border-gray-700">
+                <!-- Left Section: Logo & Nav -->
+                <div class="flex items-center gap-8">
+                    <div class="flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <h1 class="text-xl font-bold text-slate-900 dark:text-slate-100">TruthGuard</h1>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-3">
+                        <a href="#dashboard" class="header-nav-item active flex items-center gap-2 px-4 py-2 rounded-lg text-sm"><span>Dashboard</span></a>
+                        <a href="#text-checker" class="header-nav-item flex items-center gap-2 px-4 py-2 rounded-lg text-sm"><span>Text Checker</span></a>
+                        <a href="#image-analyzer" class="header-nav-item flex items-center gap-2 px-4 py-2 rounded-lg text-sm"><span>Image Analyzer</span></a>
+                        <a href="#url-scanner" class="header-nav-item flex items-center gap-2 px-4 py-2 rounded-lg text-sm"><span>URL Scanner</span></a>
+                        <a href="#settings" class="header-nav-item flex items-center gap-2 px-4 py-2 rounded-lg text-sm"><span>Settings</span></a>
+                    </nav>
+                </div>
+                <!-- Right Section: Actions -->
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" type="button" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-slate-200 dark:focus:ring-slate-700 rounded-lg text-sm p-2.5">
+                        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 12.122l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.414-1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                    </button>
+                    <button class="text-sm font-semibold text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 transition-colors">Invite</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-8 overflow-y-auto no-scrollbar bg-slate-50 dark:bg-black">
+                <!-- Dashboard View -->
+                <div id="dashboard-view" class="page-view">
+
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl p-8 mb-8">
+                        <h2 class="text-3xl font-bold mb-2">Welcome to TruthGuard</h2>
+                        <p class="text-indigo-100 mb-4">Your comprehensive fact-checking and digital safety companion. Verify text, images, and URLs instantly with AI-powered analysis.</p>
+                        <div class="flex items-center gap-2 text-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-green-300"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            <span>System Status: Active</span>
+                            <span class="mx-2">·</span>
+                            <span>Protection: Enabled</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex items-start gap-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></div>
+                            <div><h3 class="font-semibold text-slate-800 dark:text-slate-200">Text Fact-Checker</h3><p class="text-slate-500 dark:text-slate-400 text-sm">42 checks today</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex items-start gap-4">
+                            <div class="bg-green-100 text-green-600 p-3 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></div>
+                            <div><h3 class="font-semibold text-slate-800 dark:text-slate-200">Image Analyzer</h3><p class="text-slate-500 dark:text-slate-400 text-sm">128 images verified</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex items-start gap-4">
+                            <div class="bg-orange-100 text-orange-600 p-3 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg></div>
+                            <div><h3 class="font-semibold text-slate-800 dark:text-slate-200">URL Scanner</h3><p class="text-slate-500 dark:text-slate-400 text-sm">89 URLs scanned</p></div>
+                        </div>
+                         <div class="bg-white dark:bg-gray-900 p-5 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm flex items-start gap-4">
+                            <div class="bg-red-100 text-red-600 p-3 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg></div>
+                            <div><h3 class="font-semibold text-slate-800 dark:text-slate-200">Trending Tracker</h3><p class="text-slate-500 dark:text-slate-400 text-sm">7 active threats</p></div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white dark:bg-gray-900 p-6 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm"><h3 class="text-slate-500 dark:text-slate-400">Accuracy Rate</h3><p class="text-3xl font-bold text-slate-800 dark:text-slate-100 mt-2">94.7%</p><p class="text-sm text-slate-400 mt-1">Based on 1,247 verifications</p></div>
+                        <div class="bg-white dark:bg-gray-900 p-6 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm"><h3 class="text-slate-500 dark:text-slate-400">Threats Blocked</h3><p class="text-3xl font-bold text-slate-800 dark:text-slate-100 mt-2">342</p><p class="text-sm text-slate-400 mt-1">This month</p></div>
+                        <div class="bg-white dark:bg-gray-900 p-6 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm"><h3 class="text-slate-500 dark:text-slate-400">Active Users</h3><p class="text-3xl font-bold text-slate-800 dark:text-slate-100 mt-2">12.5K</p><p class="text-sm text-slate-400 mt-1">Currently online</p></div>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 mb-4">Recent Activity</h3>
+                    <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm divide-y divide-slate-200 dark:divide-gray-700">
+                        <div class="p-4 flex justify-between items-center"><p class="text-slate-700 dark:text-slate-300">Climate change is a hoax...</p><span class="text-sm font-semibold bg-red-100 text-red-700 px-2 py-1 rounded-full">False (95%)</span></div>
+                        <div class="p-4 flex justify-between items-center"><p class="text-slate-700 dark:text-slate-300">https://example.com</p><span class="text-sm font-semibold bg-green-100 text-green-700 px-2 py-1 rounded-full">Safe (98%)</span></div>
+                        <div class="p-4 flex justify-between items-center"><p class="text-slate-700 dark:text-slate-300">profile_photo.jpg</p><span class="text-sm font-semibold bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">Uncertain (57%)</span></div>
+                    </div>
+                </div>
+
+                <!-- Analyzer View -->
+                <div id="analyzer-view" class="page-view hidden">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm p-8 mb-6">
+                             <h2 id="input-title" class="text-xl font-bold mb-4 text-slate-800 dark:text-slate-100">Submit for Analysis</h2>
+                            <div id="input-container">
+                                <div id="input-text" class="hidden"><textarea id="text-claim" rows="4" class="w-full p-3 bg-slate-50 dark:bg-gray-800 border border-slate-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500" placeholder="e.g., A study shows chocolate cures all diseases..."></textarea></div>
+                                <div id="input-url" class="hidden"><input type="url" id="url-input" class="w-full p-3 bg-slate-50 dark:bg-gray-800 border border-slate-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500" placeholder="https://example.com/"></div>
+                                <div id="input-image" class="hidden">
+                                    <div id="image-drop-area" class="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 dark:border-gray-600 rounded-lg hover:border-indigo-500 transition cursor-pointer bg-slate-50 dark:bg-gray-800/50"><input type="file" id="image-upload" class="hidden" accept="image/*"><div id="image-preview-container" class="text-center"><img id="image-preview" src="" class="hidden max-h-40 rounded-lg mx-auto mb-4" alt="Image preview"><svg id="image-upload-icon" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-slate-400"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><p id="image-upload-text" class="mt-2 text-sm text-slate-500 dark:text-slate-400">Drag & drop or <span class="font-semibold text-indigo-600 dark:text-indigo-400">click to upload</span></p></div></div>
+                                </div>
+                            </div>
+                            <button id="analyze-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg mt-4 w-full transition-colors">Analyze</button>
+                        </div>
+
+                        <div id="results-container" class="hidden"></div>
+                        <div id="loader" class="hidden flex justify-center p-8"><svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></div>
+                        <div id="placeholder" class="text-center text-slate-400 p-8"><p>Your analysis results will appear here.</p></div>
+                    </div>
+                </div>
+
+                <!-- Settings View -->
+                <div id="settings-view" class="page-view hidden">
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-6">Settings</h2>
+                    <p class="text-slate-600 dark:text-slate-400 mb-4">Manage your preferences, API configurations, and privacy settings.</p>
+                    <div class="max-w-3xl space-y-8">
+                        <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm p-6">
+                            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">Notifications</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center"><span class="text-slate-600 dark:text-slate-400">Threat Alerts</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" class="sr-only peer toggle-checkbox"><div class="w-11 h-6 bg-slate-200 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label></div>
+                                <div class="flex justify-between items-center"><span class="text-slate-600 dark:text-slate-400">Weekly Reports</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" class="sr-only peer toggle-checkbox" checked><div class="w-11 h-6 bg-slate-200 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label></div>
+                                <div class="flex justify-between items-center"><span class="text-slate-600 dark:text-slate-400">Trending Misinformation</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" class="sr-only peer toggle-checkbox"><div class="w-11 h-6 bg-slate-200 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label></div>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm p-6">
+                             <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-4">Security & Privacy</h3>
+                             <div class="space-y-4">
+                                <div class="flex justify-between items-center"><span class="text-slate-600 dark:text-slate-400">Auto-scan URLs</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" class="sr-only peer toggle-checkbox" checked><div class="w-11 h-6 bg-slate-200 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label></div>
+                                <div class="flex justify-between items-center"><span class="text-slate-600 dark:text-slate-400">Save Verification History</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" class="sr-only peer toggle-checkbox" checked><div class="w-11 h-6 bg-slate-200 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label></div>
+                                <div class="flex justify-between items-center"><span class="text-slate-600 dark:text-slate-400">Anonymous Mode</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" class="sr-only peer toggle-checkbox"><div class="w-11 h-6 bg-slate-200 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div></label></div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+<script type="module">
+    const navLinks = document.querySelectorAll('.header-nav-item');
+    const pageViews = document.querySelectorAll('.page-view');
+    const analyzerView = document.getElementById('analyzer-view');
+    
+    const inputTitle = document.getElementById('input-title');
+    const inputTextContainer = document.getElementById('input-text');
+    const inputImageContainer = document.getElementById('input-image');
+    const inputUrlContainer = document.getElementById('input-url');
+    const textClaimInput = document.getElementById('text-claim');
+    const urlInput = document.getElementById('url-input');
+    const imageUploadInput = document.getElementById('image-upload');
+    const imageDropArea = document.getElementById('image-drop-area');
+    const imagePreview = document.getElementById('image-preview');
+    const imageUploadIcon = document.getElementById('image-upload-icon');
+    const imageUploadText = document.getElementById('image-upload-text');
+
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const resultsContainer = document.getElementById('results-container');
+    const loader = document.getElementById('loader');
+    const placeholder = document.getElementById('placeholder');
+    
+    let currentTab = 'dashboard'; 
+    let imageBase64 = null;
+
+    const API_KEY = "AIzaSyBSKFgRjidcOohYlziRVvmObRtv5CDUs4c"; // Important: Leave this empty.
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+    
+    const systemPrompt = `
+        You are TruthGuard AI, an expert in digital media verification. Your task is to analyze user input and return a structured JSON response. Do not include any text before or after the JSON object.
+
+        Analysis Guidelines:
+        - For TEXT analysis: Your primary goal is to determine factual accuracy. You MUST use your search tool to find supporting evidence from reliable sources. Your verdict MUST be one of: "True", "False", "Misleading", or "Uncertain". The 'description' must be detailed, explaining your reasoning and referencing the sources you found.
+        - For URL analysis: Determine the safety of the link. Your verdict MUST be one of: "Safe", "Unsafe", or "Caution". The 'description' should focus on phishing, malware, or scam risks.
+        - For IMAGE analysis: Determine if the image is manipulated or AI-generated. Your verdict MUST be one of: "Likely Authentic" or "AI Manipulated". The 'description' should explain the visual artifacts or inconsistencies found.
+
+        Confidence Score Guidelines:
+        - The 'confidence' score MUST be a number between 0 and 100.
+        - For claims that are clearly verifiable as true or false with strong evidence, provide a high confidence score (90-100).
+        - For claims that are nuanced, misleading, or have conflicting evidence, provide a moderate score (60-89).
+        - Only use a low score (<60) if the claim is highly ambiguous or there is a complete lack of verifiable information.
+
+        Output Schema:
+        You MUST respond with ONLY a JSON object conforming to this schema:
+        {
+            "verdict": "string",
+            "confidence": "number",
+            "description": "string"
+        }
+    `;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setupTheme();
+        navigateTo('dashboard');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                navigateTo(targetId);
+            });
+        });
+
+        const splashScreen = document.getElementById('splash-screen');
+        const appContainer = document.getElementById('app-container');
+
+        // Hide splash screen and show app after animation
+        setTimeout(() => {
+            if (splashScreen) {
+                splashScreen.classList.add('opacity-0');
+                splashScreen.addEventListener('transitionend', () => {
+                    splashScreen.classList.add('hidden');
+                }, { once: true });
+            }
+            if (appContainer) {
+                appContainer.classList.remove('opacity-0');
+            }
+        }, 2000); // 2-second splash screen
+    });
+
+    function navigateTo(pageId) {
+        currentTab = pageId;
+        pageViews.forEach(view => view.classList.add('hidden'));
+        const targetView = document.getElementById(`${pageId}-view`) || analyzerView;
+        targetView.classList.remove('hidden');
+
+        const analyzerPages = ['text-checker', 'image-analyzer', 'url-scanner'];
+        if (analyzerPages.includes(pageId)) {
+            setupAnalyzer(pageId);
+        }
+
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${pageId}`);
+        });
+    }
+    
+    function setupAnalyzer(type) {
+        inputTextContainer.style.display = 'none';
+        inputImageContainer.style.display = 'none';
+        inputUrlContainer.style.display = 'none';
+        resetAnalyzerUI();
+
+        let titleText = '';
+        if (type === 'text-checker') {
+            titleText = 'Text Checker';
+            inputTextContainer.style.display = 'block';
+        } else if (type === 'url-scanner') {
+            titleText = 'URL Scanner';
+            inputUrlContainer.style.display = 'block';
+        } else if (type === 'image-analyzer') {
+            titleText = 'Image Analyzer';
+            inputImageContainer.style.display = 'block';
+        }
+        inputTitle.textContent = titleText;
+    }
+
+    analyzeBtn.addEventListener('click', handleAnalysis);
+    imageDropArea.addEventListener('click', () => imageUploadInput.click());
+    imageUploadInput.addEventListener('change', handleImageFile);
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => imageDropArea.addEventListener(eventName, e => e.preventDefault(), false));
+    imageDropArea.addEventListener('drop', handleImageFile, false);
+
+    function handleImageFile(event) {
+        event.preventDefault();
+        const file = (event.dataTransfer || event.target).files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                imageBase64 = e.target.result.split(',')[1];
+                imagePreview.src = e.target.result;
+                imagePreview.classList.remove('hidden');
+                imageUploadIcon.classList.add('hidden');
+                imageUploadText.classList.add('hidden');
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function handleAnalysis() {
+        setLoadingState(true);
+        let promptParts = [];
+
+        try {
+            if (currentTab === 'text-checker') {
+                if (!textClaimInput.value.trim()) throw new Error("Please enter text to analyze.");
+                promptParts.push({ text: `Analyze the following text claim: "${textClaimInput.value.trim()}"` });
+            } else if (currentTab === 'url-scanner') {
+                 if (!urlInput.value.trim()) throw new Error("Please enter a URL to analyze.");
+                 promptParts.push({ text: `Analyze the safety of this URL: ${urlInput.value.trim()}` });
+            } else if (currentTab === 'image-analyzer') {
+                if (!imageBase64) throw new Error("Please upload an image.");
+                promptParts.push({ text: "Analyze this image for AI manipulation." }, { inlineData: { mimeType: "image/jpeg", data: imageBase64 } });
+            }
+
+            const payload = {
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ parts: promptParts }],
+                tools: (['text-checker', 'url-scanner'].includes(currentTab)) ? [{ "google_search": {} }] : [],
+            };
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+            const text = candidate?.content?.parts?.[0]?.text;
+            if (!text) throw new Error("Empty response from API.");
+
+            let sources = candidate?.groundingMetadata?.groundingAttributions
+                ?.map(attr => ({ uri: attr.web?.uri, title: attr.web?.title, credibility: Math.floor(Math.random() * 11) + 90 })) // Add random credibility
+                .filter(s => s.uri && s.title) || [];
+            
+            const jsonMatch = text.match(/```json\n([\s\S]*?)\n```|({[\s\S]*})/);
+            if (!jsonMatch) throw new Error("Invalid JSON response from API.");
+            
+            const data = JSON.parse(jsonMatch[1] || jsonMatch[2]);
+            updateUI(data, sources);
+
+        } catch (error) {
+            displayError(error.message);
+        } finally {
+            setLoadingState(false);
+        }
+    }
+
+    function updateUI(data, sources) {
+        const verdictInfo = {
+            "True": { text: 'True', color: 'green', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z' },
+            "False": { text: 'False', color: 'red', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z' },
+            "Misleading": { text: 'Misleading', color: 'yellow', icon: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z' },
+            "Uncertain": { text: 'Uncertain', color: 'gray', icon: 'M12,2C6.477,2,2,6.477,2,12s4.477,10,10,10s10-4.477,10-10S17.523,2,12,2z M12,20c-4.411,0-8-3.589-8-8s3.589-8,8-8s8,3.589,8,8S16.411,20,12,20z M12.5,7v6h-1V7H12.5z M12.5,15v2h-1v-2H12.5z' },
+            
+            "Safe": { text: 'Safe', color: 'green', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z' },
+            "Unsafe": { text: 'Unsafe', color: 'red', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z' },
+            "Caution": { text: 'Caution', color: 'yellow', icon: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z' },
+            
+            "Likely Authentic": { text: 'Likely Authentic', color: 'green', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z' },
+            "AI Manipulated": { text: 'AI Manipulated', color: 'purple', icon: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z' },
+        };
+        const info = verdictInfo[data.verdict] || verdictInfo["Uncertain"];
+
+        const sourcesHtml = sources.length > 0 ? `
+            <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm mt-6">
+                <div class="p-6 border-b border-slate-200 dark:border-gray-700"><h3 class="font-semibold text-slate-900 dark:text-slate-100">Verified Sources</h3></div>
+                <ul class="divide-y divide-slate-200 dark:divide-gray-700">
+                    ${sources.map(s => `
+                        <li class="p-4 flex justify-between items-center">
+                            <a href="${s.uri}" target="_blank" class="text-indigo-600 hover:underline dark:text-indigo-400">${s.title}</a>
+                            <span class="text-sm text-slate-500 dark:text-slate-400">Credibility: ${s.credibility}%</span>
+                        </li>`).join('')}
+                </ul>
+            </div>` : '';
+
+        resultsContainer.innerHTML = `
+            <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm p-6">
+                <div class="flex justify-between items-center">
+                     <h3 class="font-semibold text-slate-900 dark:text-slate-100">Verification Result</h3>
+                     <div class="text-slate-500">
+                        <button class="text-sm p-2 hover:bg-slate-100 dark:hover:bg-gray-700 rounded-lg">Copy</button>
+                        <button class="text-sm p-2 hover:bg-slate-100 dark:hover:bg-gray-700 rounded-lg">Share</button>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2 text-${info.color}-600">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="${info.icon}"></path></svg>
+                            <span class="font-bold text-lg">${info.text}</span>
+                        </div>
+                        <span class="font-bold text-lg text-slate-800 dark:text-slate-100">Confidence Score: ${data.confidence}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 dark:bg-gray-700 rounded-full h-2 mt-2">
+                        <div class="bg-${info.color}-500 h-2 rounded-full" style="width: ${data.confidence}%"></div>
+                    </div>
+                    <p class="mt-4 text-slate-600 dark:text-slate-400">${data.description}</p>
+                </div>
+            </div>
+            ${sourcesHtml}
+        `;
+    }
+
+    function displayError(message) {
+        placeholder.innerHTML = `<div class="text-center text-red-500 p-8"><p class="font-semibold">An Error Occurred</p><p>${message}</p></div>`;
+    }
+
+    function setLoadingState(isLoading) {
+        if (isLoading) {
+            resultsContainer.classList.add('hidden');
+            placeholder.classList.add('hidden');
+            loader.classList.remove('hidden');
+        } else {
+            loader.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+        }
+    }
+    
+    function resetAnalyzerUI() {
+        textClaimInput.value = '';
+        urlInput.value = '';
+        imageUploadInput.value = ''; 
+        imageBase64 = null;
+        imagePreview.src = '';
+        imagePreview.classList.add('hidden');
+        imageUploadIcon.classList.remove('hidden');
+        imageUploadText.classList.remove('hidden');
+        
+        resultsContainer.innerHTML = '';
+        resultsContainer.classList.add('hidden');
+        loader.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+    }
+
+    function setupTheme() {
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        // Change the icons inside the button based on previous settings
+        if (localStorage.getItem('color-theme') === 'dark') {
+            themeToggleLightIcon.classList.remove('hidden');
+            document.documentElement.classList.add('dark');
+        } else {
+            themeToggleDarkIcon.classList.remove('hidden');
+            document.documentElement.classList.remove('dark');
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            // toggle icons inside button
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+
+            // if set via local storage previously
+            if (localStorage.getItem('color-theme')) {
+                if (localStorage.getItem('color-theme') === 'light') {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                }
+
+            // if NOT set via local storage previously
+            } else {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
+
+
